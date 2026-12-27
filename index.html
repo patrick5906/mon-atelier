@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Atelier</title>
+<meta name="theme-color" content="#1d3557">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<style>
+:root{
+  --paper:#f7efd9;--paper-alt:#fffaf0;--ink:#1a1a1a;--red:#c1121f;--red-bright:#e63946;
+  --blue:#1d3557;--blue-light:#457b9d;--yellow:#ffd60a;--green:#1f7a39;--gray:#5c5c5c;
+  --radius:10px;--shadow-comic:4px 4px 0 var(--ink);--shadow-comic-sm:2px 2px 0 var(--ink);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:Arial,Helvetica,sans-serif;background-color:var(--paper);
+  background-image:radial-gradient(circle, rgba(26,26,26,0.06) 1px, transparent 1.6px);
+  background-size:12px 12px;color:var(--ink);min-height:100vh;
+}
+h1,h2,h3{font-family:"Arial Black",Arial,sans-serif;letter-spacing:.3px;margin:0 0 .5em 0;}
+button{font-family:inherit;color:inherit;}
+:focus-visible{outline:3px solid var(--blue-light);outline-offset:2px;}
+
+.app-header{background:var(--blue);border-bottom:4px solid var(--ink);position:sticky;top:0;z-index:20;}
+.header-inner{max-width:1100px;margin:0 auto;padding:.7rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.app-title{color:var(--yellow);font-size:1.5rem;text-transform:uppercase;text-shadow:2px 2px 0 var(--ink);margin:0;}
+.titre{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;}
+#sync{background:transparent;color:#fff;border:1.5px solid #fff;border-radius:20px;padding:.4rem .8rem;font-size:.82rem;font-weight:bold;cursor:pointer;}
+nav.main-nav{display:flex;gap:.5rem;}
+.nav-btn{
+  background:var(--paper-alt);border:2.5px solid var(--ink);border-radius:8px;padding:.5rem .8rem;font-weight:bold;
+  cursor:pointer;box-shadow:var(--shadow-comic-sm);display:flex;flex-direction:column;align-items:center;gap:.15rem;
+  font-size:.75rem;min-width:76px;
+}
+.nav-btn .nav-icon{font-size:1.15rem;line-height:1;}
+.nav-btn[aria-current="page"]{background:var(--yellow);}
+
+main{max-width:1100px;margin:0 auto;padding:1.2rem 1rem 2rem;}
+.view-title{color:var(--red);font-size:1.6rem;margin-bottom:1rem;}
+.panel{background:var(--paper-alt);border:3px solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow-comic);padding:1rem;margin-bottom:1.2rem;}
+.panel p{margin:.2rem 0 .8rem;line-height:1.45;}
+.banner{background:#fff3cd;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}
+.banner p{margin:0;font-weight:bold;}
+.heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem;}
+.heading .view-title{margin:0;}
+
+.btn{
+  display:inline-flex;align-items:center;gap:.4rem;border:2.5px solid var(--ink);border-radius:8px;padding:.6rem 1rem;
+  font-weight:bold;cursor:pointer;box-shadow:var(--shadow-comic-sm);background:var(--paper-alt);font-size:.92rem;
+}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink);}
+.btn-primary{background:var(--red);color:#fff;}
+.btn-yellow{background:var(--yellow);}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-sm{padding:.45rem .7rem;font-size:.82rem;}
+.btn-row{display:flex;gap:.6rem;flex-wrap:wrap;}
+
+label{font-weight:bold;display:block;margin-bottom:.25rem;font-size:.88rem;}
+input,select,textarea{width:100%;border:2px solid var(--ink);border-radius:6px;padding:.55rem .6rem;font-family:inherit;font-size:1rem;background:#fff;color:var(--ink);}
+input[type=checkbox]{width:1.2rem;height:1.2rem;flex-shrink:0;margin:0;}
+textarea{resize:vertical;min-height:60px;}
+.field{margin-bottom:.9rem;min-width:0;}
+.hint{font-size:.82rem;color:var(--gray);margin-top:.25rem;line-height:1.35;}
+.error{font-size:.85rem;color:var(--red);margin-top:.25rem;font-weight:bold;}
+.check{display:flex;align-items:center;gap:.5rem;margin:0;cursor:pointer;min-height:2.6rem;}
+
+.search-input{font-size:1.2rem;padding:.75rem .8rem;border-width:3px;}
+.filters summary{font-weight:bold;cursor:pointer;padding:.7rem 0 .3rem;}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;padding-top:.4rem;}
+.filter-grid .field{margin:0;}
+.filter-on{background:#fff3b0;}
+.count-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;min-height:2.4rem;margin-bottom:.6rem;font-weight:bold;}
+
+.piece{
+  width:100%;text-align:left;cursor:pointer;background:var(--paper-alt);border:2.5px solid var(--ink);border-radius:var(--radius);
+  padding:.7rem .9rem;margin-bottom:.55rem;display:flex;justify-content:space-between;align-items:center;gap:.9rem;
+}
+.piece:hover{background:#fff;box-shadow:var(--shadow-comic-sm);}
+.piece-main{min-width:0;flex:1;overflow-wrap:anywhere;}
+.piece-name{font-weight:900;font-size:1.05rem;display:block;}
+.piece-sub{font-size:.84rem;color:var(--gray);display:block;margin-top:.15rem;}
+.lieux{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:flex-end;max-width:50%;}
+.lieu{
+  display:inline-block;background:var(--yellow);border:2px solid var(--ink);border-radius:6px;padding:.25rem .5rem;
+  font-weight:900;font-size:1rem;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+}
+.lieu small{font-weight:normal;font-size:.75em;}
+.lieu.autre{background:#dfeaf5;}
+
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.85rem;margin-bottom:.8rem;}
+.legend span{display:flex;align-items:center;gap:.35rem;}
+.sw{width:1.1rem;height:1.1rem;border:2px solid var(--ink);border-radius:4px;display:inline-block;}
+.rang{display:grid;gap:.35rem;margin-bottom:.35rem;}
+.casier{
+  border:2px solid var(--ink);border-radius:6px;padding:.4rem .2rem;cursor:pointer;min-height:2.9rem;min-width:0;
+  font-size:.84rem;font-weight:bold;text-align:center;line-height:1.2;
+}
+.casier small{display:block;font-weight:normal;font-size:.72rem;}
+.vide{background:#c9f0d2;border-style:dashed;}
+.plein{background:var(--paper-alt);}
+.partage{background:#ffe9a8;}
+.ghost{visibility:hidden;}
+.liste-vides{display:flex;flex-wrap:wrap;gap:.45rem;}
+.liste-vides .casier{min-width:4.6rem;padding:.4rem .6rem;}
+
+.item{display:flex;justify-content:space-between;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1.5px solid #d8cfb8;flex-wrap:wrap;}
+.item:last-child{border-bottom:none;}
+.item > div:first-child{min-width:0;flex:1 1 12rem;overflow-wrap:anywhere;}
+
+dl.car{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;margin:.6rem 0;}
+dl.car dt{color:var(--gray);}dl.car dd{margin:0;font-weight:bold;overflow-wrap:anywhere;}
+.car-row{display:grid;grid-template-columns:1fr 1fr auto;gap:.4rem;margin-bottom:.4rem;}
+.lieu-row{margin-bottom:.6rem;}
+.lieu-row > div:first-child{display:grid;grid-template-columns:1fr auto;gap:.4rem;}
+.x{border:2px solid var(--ink);border-radius:6px;background:#fff;min-width:2.6rem;font-weight:bold;cursor:pointer;}
+.subhead{font-size:1rem;margin:1.1rem 0 .5rem;}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:.7rem;}
+.modal-box{background:var(--paper-alt);border:3.5px solid var(--ink);border-radius:var(--radius);max-width:600px;width:100%;max-height:92vh;overflow-y:auto;padding:1.1rem;}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;margin-bottom:.8rem;}
+.modal-header h2{margin:0;color:var(--red);font-size:1.3rem;overflow-wrap:anywhere;}
+.modal-close{background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:6px;width:40px;height:40px;font-weight:bold;cursor:pointer;font-size:1rem;flex-shrink:0;}
+.modal-actions{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.1rem;flex-wrap:wrap;}
+
+.toast-region{position:fixed;top:.8rem;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:.5rem;width:min(92vw,420px);pointer-events:none;}
+.toast{background:var(--ink);color:#fff;border:2px solid var(--yellow);border-radius:8px;padding:.7rem .9rem;font-size:.92rem;font-weight:bold;}
+
+@media (max-width:680px){
+  body{padding-bottom:84px;}
+  .app-header{position:static;}
+  .header-inner{justify-content:center;padding:.5rem;}
+  .app-title{font-size:1.2rem;}
+  nav.main-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--blue);border-top:4px solid var(--ink);padding:.4rem .5rem;gap:.3rem;}
+  .nav-btn{flex:1;min-width:0;padding:.45rem .2rem;}
+  main{padding:.9rem .7rem 1.5rem;}
+  .filter-grid{grid-template-columns:1fr 1fr;}
+  .rang{gap:.25rem;}
+  .casier{font-size:.74rem;}
+}
+</style>
+</head>
+<body>
+<div id="toasts" class="toast-region" role="status" aria-live="polite"></div>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="titre"><h1 class="app-title">🔩 Mon Atelier</h1><button type="button" id="sync" hidden></button></div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <button class="nav-btn" data-view="recherche"><span class="nav-icon" aria-hidden="true">🔍</span>Rechercher</button>
+      <button class="nav-btn" data-view="casiers"><span class="nav-icon" aria-hidden="true">🗄️</span>Casiers</button>
+      <button class="nav-btn" data-view="locaux"><span class="nav-icon" aria-hidden="true">🏠</span>Locaux</button>
+      <button class="nav-btn" data-view="donnees"><span class="nav-icon" aria-hidden="true">💾</span>Données</button>
+    </nav>
+  </div>
+</header>
+<main id="main"></main>
+<div id="modal-root"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   DONNÉES
+   Chaque fiche porte : id, maj (sa version) et prec (ses versions précédentes).
+   Une fiche supprimée reste présente avec suppr:true, pour que la suppression
+   se transmette aux autres appareils au lieu de réapparaître.
+   ============================================================ */
+var CLE = "mon-atelier:donnees:v1";
+var CLE_SECOURS = "mon-atelier:avant-import:v1";
+var CLE_SAUVEGARDE = "mon-atelier:derniere-sauvegarde";
+var CLE_CHARGE = "mon-atelier:dernier-chargement";
+var LISTES = ["locaux","meubles","pieces"];
+var ALVEOLES = "abcd";
+var A_IDENTIFIER = "Contenu à identifier";
+
+function vide(){ return {locaux:[], meubles:[], pieces:[]}; }
+var etat = vide();
+
+function uid(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10);
+}
+
+/* ---------- Coffre : tout est gardé dans IndexedDB, avec une copie en mémoire ----------
+   (localStorage est limité à 5 Mo partagés avec les autres applications de la même adresse ;
+   il ne sert plus que de secours si IndexedDB est indisponible.) */
+var base = null, cache = {};
+function ouvrirCoffre(){
+  return new Promise(function(ok, non){
+    var r = indexedDB.open("mon-atelier", 1);
+    r.onupgradeneeded = function(){ r.result.createObjectStore("cles"); };
+    r.onsuccess = function(){ ok(r.result); };
+    r.onerror = function(){ non(r.error); };
+    setTimeout(function(){ non(new Error("IndexedDB ne répond pas")); }, 8000);
+  }).then(function(b){
+    base = b;
+    b.onversionchange = function(){ b.close(); };
+    return relireCoffre();
+  }).catch(function(e){ console.error(e); base = null; cache = {}; }).then(function(){
+    // On reprend ce qui est dans localStorage : données de la version 1, ou saisies faites un jour où
+    // IndexedDB ne répondait pas. Les fiches sont fusionnées, rien n'est écrasé.
+    var restes = [];
+    try{
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k.indexOf("mon-atelier:") === 0) restes.push([k, localStorage.getItem(k)]);
+      }
+    }catch(e){}
+    if (!base){ restes.forEach(function(x){ cache[x[0]] = x[1]; }); return; }
+    return Promise.all(restes.map(function(x){
+      var v = x[1], a = x[0] === CLE && lireTexte(cache[CLE]), b = a && lireTexte(v);
+      if (a && b) v = JSON.stringify(fusionner(a, b).etat);
+      else if (cache[x[0]] !== undefined) return true;
+      return ecrireCle(x[0], v);
+    })).then(function(r){
+      if (r.every(Boolean)) restes.forEach(function(x){ try{ localStorage.removeItem(x[0]); }catch(e){} });
+    });
+  });
+}
+function relireCoffre(){
+  return new Promise(function(ok, non){
+    var s = base.transaction("cles").objectStore("cles"), n = {}, c = s.openCursor();
+    c.onsuccess = function(){ var x = c.result; if (!x){ cache = n; ok(); return; } n[x.key] = x.value; x.continue(); };
+    c.onerror = function(){ non(c.error); };
+  });
+}
+function lireCle(k){ return cache[k] === undefined ? null : cache[k]; }
+function ecrireCle(k, v){
+  // v à null efface la clé. Renvoie une promesse : true si c'est bien écrit.
+  if (v === null) delete cache[k]; else cache[k] = v;
+  if (!base){
+    try{ if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return Promise.resolve(true); }
+    catch(e){ return Promise.resolve(false); }
+  }
+  return new Promise(function(ok){
+    try{
+      var t = base.transaction("cles", "readwrite"), s = t.objectStore("cles");
+      if (v === null) s.delete(k); else s.put(v, k);
+      t.oncomplete = function(){ ok(true); };
+      t.onabort = function(){ console.error(t.error); ok(false); };
+    }catch(e){ console.error(e); ok(false); }
+  });
+}
+
+function nettoyer(brut){
+  // Remet un fichier ou un enregistrement dans la forme attendue ; lève une erreur s'il est inutilisable.
+  if (!brut || typeof brut !== "object" || !LISTES.every(function(l){ return Array.isArray(brut[l]); }))
+    throw new Error("Ce fichier ne vient pas de Mon Atelier.");
+  var out = vide();
+  LISTES.forEach(function(l){
+    brut[l].forEach(function(f){
+      if (!f || typeof f.id !== "string" || typeof f.maj !== "string") throw new Error("Fichier abîmé : une fiche est incomplète.");
+      var c = Object.assign({}, f);
+      if (l === "pieces"){
+        c.nom = String(c.nom || "Sans nom"); c.cat = String(c.cat || "Divers");
+        c.desc = String(c.desc || ""); c.note = String(c.note || "");
+        c.car = c.car && typeof c.car === "object" && !Array.isArray(c.car) ? c.car : {};
+        c.lieux = Array.isArray(c.lieux) ? c.lieux.map(String) : [];
+      } else {
+        c.code = String(c.code || "?"); c.nom = String(c.nom || c.code);
+        if (l === "meubles"){ c.local = String(c.local || ""); c.lignes = Array.isArray(c.lignes) ? c.lignes : []; }
+      }
+      out[l].push(c);
+    });
+  });
+  return out;
+}
+
+function lireTexte(t){
+  if (!t) return null;
+  try{ return nettoyer(JSON.parse(t)); }catch(e){ console.error(e); return null; }
+}
+
+function contenu(f){
+  // Texte comparable d'une fiche, sans ses informations de version.
+  var c = {};
+  Object.keys(f).sort().forEach(function(k){
+    if (k === "maj" || k === "prec") return;
+    c[k] = k === "car" ? Object.keys(f.car).sort().map(function(x){ return [x, f.car[x]]; }) : f[k];
+  });
+  return JSON.stringify(c);
+}
+
+/* Fusion fiche par fiche. On compare la filiation des versions, pas seulement l'heure :
+   - une version qui descend de l'autre la remplace, même si une horloge est déréglée ;
+   - si les deux côtés ont changé la même fiche, la plus récente gagne et l'autre est signalée. */
+function fusionnerFiche(a, b){
+  var pa = a.prec || [], pb = b.prec || [];
+  var g, conflit = null;
+  if (a.maj === b.maj && contenu(a) === contenu(b)) g = a;
+  else if (pb.indexOf(a.maj) >= 0 && pa.indexOf(b.maj) < 0) g = b;
+  else if (pa.indexOf(b.maj) >= 0 && pb.indexOf(a.maj) < 0) g = a;
+  else {
+    if (!a.suppr !== !b.suppr) g = a.suppr ? b : a;       // une modification l'emporte sur une suppression
+    else if (a.maj !== b.maj) g = a.maj > b.maj ? a : b;
+    else g = contenu(a) > contenu(b) ? a : b;
+    if (contenu(a) !== contenu(b)) conflit = {garde: g, autre: g === a ? b : a};
+  }
+  var vus = {}, prec = pa.concat(pb, [a.maj, b.maj]).filter(function(v){
+    if (v === g.maj || vus[v]) return false;
+    vus[v] = true; return true;
+  }).sort().slice(-40);
+  var fiche = Object.assign({}, g);
+  if (prec.length) fiche.prec = prec; else delete fiche.prec;
+  return {fiche: fiche, conflit: conflit};
+}
+function fusionner(ici, autre){
+  var bilan = {ajouts:0, modifs:0, suppressions:0, conflits:[]}, out = vide();
+  LISTES.forEach(function(l){
+    var index = {};
+    ici[l].forEach(function(f){ index[f.id] = out[l].length; out[l].push(f); });
+    autre[l].forEach(function(f){
+      if (!Object.prototype.hasOwnProperty.call(index, f.id)){
+        index[f.id] = out[l].length; out[l].push(f);
+        if (!f.suppr) bilan.ajouts++;
+        return;
+      }
+      var i = index[f.id], avant = out[l][i], r = fusionnerFiche(avant, f);
+      out[l][i] = r.fiche;
+      if (r.conflit) bilan.conflits.push(Object.assign({liste:l}, r.conflit));
+      if (contenu(r.fiche) !== contenu(avant)){ if (r.fiche.suppr) bilan.suppressions++; else bilan.modifs++; }
+    });
+  });
+  return {etat: out, bilan: bilan};
+}
+
+var canal = "BroadcastChannel" in window ? new BroadcastChannel("mon-atelier") : null;
+function enregistrer(){
+  // On repasse par le contenu enregistré : un autre onglet a pu y écrire entre-temps.
+  return new Promise(function(ok){
+    if (!base){
+      try{
+        var s = lireTexte(localStorage.getItem(CLE));
+        if (s) etat = fusionner(etat, s).etat;
+      }catch(e){}
+      ecrireCle(CLE, JSON.stringify(etat)).then(ok);
+      return;
+    }
+    try{
+      // Lecture, fusion et écriture dans une seule transaction : deux onglets ne peuvent pas se croiser.
+      var t = base.transaction("cles", "readwrite"), st = t.objectStore("cles"), r = st.get(CLE);
+      r.onsuccess = function(){
+        if (r.result && r.result !== cache[CLE]){ var x = lireTexte(r.result); if (x) etat = fusionner(etat, x).etat; }
+        cache[CLE] = JSON.stringify(etat);
+        st.put(cache[CLE], CLE);
+      };
+      t.oncomplete = function(){ if (canal) canal.postMessage("maj"); ok(true); };
+      t.onabort = function(){ console.error(t.error); ok(false); };
+    }catch(e){ console.error(e); ok(false); }
+  }).then(function(bien){
+    if (!bien) toast("⚠️ Enregistrement impossible sur cet appareil. Faites une sauvegarde (onglet Données) avant de fermer la page.");
+    return bien;
+  });
+}
+function apres(iso){ return Math.max(Date.now(), Date.parse(iso) + 1 || 0); }
+function remplacerTout(nouveau, charge){
+  // Le contenu du fichier devient la version la plus récente de chaque fiche : sinon, la prochaine
+  // synchronisation remettrait les versions que l'on vient justement de remplacer.
+  var out = vide();
+  LISTES.forEach(function(l){
+    var parId = new Map(nouveau[l].map(function(f){ return [f.id, f]; }));
+    etat[l].forEach(function(f){
+      var n = parId.get(f.id);
+      parId.delete(f.id);
+      var cible = n || Object.assign({}, f, {suppr:true});
+      if (contenu(cible) === contenu(f)){ out[l].push(f); return; }
+      var prec = new Set((f.prec || []).concat(f.maj, n ? (n.prec || []).concat(n.maj) : []));
+      out[l].push(Object.assign({}, cible, {maj:new Date(apres(f.maj)).toISOString(), prec:Array.from(prec).sort().slice(-40)}));
+    });
+    parId.forEach(function(f){ out[l].push(f); });
+  });
+  etat = out;
+  ecrireCle(CLE_CHARGE, charge === undefined ? new Date(Date.now() + 1).toISOString() : charge);
+  aSynchroniser();
+  return enregistrer();
+}
+function poser(liste, fiche){
+  // Ajoute ou modifie une fiche en lui donnant une nouvelle version.
+  var i = etat[liste].findIndex(function(f){ return f.id === fiche.id; });
+  var n = Object.assign({}, fiche), t = Date.now();
+  if (i >= 0){
+    var v = etat[liste][i], tv = Date.parse(v.maj);
+    if (tv >= t) t = tv + 1;
+    n.prec = (v.prec || []).concat(v.maj).slice(-40);
+  }
+  n.maj = new Date(t).toISOString();
+  if (i >= 0) etat[liste][i] = n; else etat[liste].push(n);
+  aSynchroniser();
+  return enregistrer();
+}
+function supprimer(liste, id){
+  var f = etat[liste].find(function(x){ return x.id === id; });
+  if (f) poser(liste, Object.assign({}, f, {suppr:true}));
+}
+function actifs(liste){ return etat[liste].filter(function(f){ return !f.suppr; }); }
+function piecesActives(){ return actifs("pieces"); }
+
+/* ============================================================
+   SYNCHRONISATION   un fichier donnees.json dans un dépôt GitHub privé.
+   À chaque passage : lire le fichier distant, fusionner fiche par fiche, renvoyer le résultat.
+   GitHub refuse l'envoi si un autre appareil a écrit entre-temps ; on relit alors et on recommence.
+   ============================================================ */
+var CLE_GH = "mon-atelier:github", CLE_SYNC = "mon-atelier:derniere-synchro";
+var CLE_ATTENTE = "mon-atelier:a-envoyer", CLE_CONFLITS = "mon-atelier:conflits";
+var sync = {encours:false, encore:false, erreur:"", horsReseau:false, verifie:false, gen:0, minuteur:null};
+
+function reglages(){ try{ return JSON.parse(lireCle(CLE_GH)); }catch(e){ return null; } }
+function lireConflits(){ try{ return JSON.parse(lireCle(CLE_CONFLITS)) || []; }catch(e){ return []; } }
+function aSynchroniser(){
+  sync.gen++;
+  if (lireCle(CLE_ATTENTE) !== "1") ecrireCle(CLE_ATTENTE, "1");
+  if (!reglages()) return;
+  clearTimeout(sync.minuteur);
+  sync.minuteur = setTimeout(synchroniser, 3000);
+  montrerSync();
+}
+function enBase64(texte){
+  var o = new TextEncoder().encode(texte), bouts = [];
+  for (var i = 0; i < o.length; i += 8192) bouts.push(String.fromCharCode.apply(null, o.subarray(i, i + 8192)));
+  return btoa(bouts.join(""));
+}
+function deBase64(b){
+  var s = atob(b.replace(/\s/g, "")), o = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
+  return new TextDecoder().decode(o);
+}
+async function github(cfg, methode, chemin, corps){
+  var stop = new AbortController(), delai = setTimeout(function(){ stop.abort(); }, 45000), r, d = null;
+  try{
+    r = await fetch("https://api.github.com/repos/" + encodeURIComponent(cfg.compte) + "/" + encodeURIComponent(cfg.depot) + chemin, {
+      method:methode, cache:"no-store", signal:stop.signal, body:corps ? JSON.stringify(corps) : undefined,
+      headers:{Authorization:"Bearer " + cfg.jeton, Accept:"application/vnd.github+json"}
+    });
+    var t = await r.text();
+    try{ d = JSON.parse(t); }catch(e){}
+  }catch(e){ var x = new Error("Pas de connexion."); x.reseau = true; throw x; }
+  finally{ clearTimeout(delai); }
+  if (r.status === 401) throw new Error("GitHub refuse le jeton : il est faux ou il a expiré.");
+  if (r.status === 429 || (r.status === 403 && r.headers.get("x-ratelimit-remaining") === "0")) throw new Error("GitHub demande de patienter. Nouvel essai plus tard.");
+  if (r.status === 403) throw new Error("Le jeton n'a pas le droit de lire et d'écrire dans ce dépôt (Contents : Read and write).");
+  if (r.status >= 500){ var y = new Error("GitHub est momentanément indisponible."); y.reseau = true; throw y; }
+  return {statut:r.status, d:d};
+}
+async function verifierDepot(cfg){
+  var r = await github(cfg, "GET", "");
+  if (r.statut !== 200 || !r.d) throw new Error("Dépôt introuvable. Vérifiez le compte, le dépôt, et que le jeton donne accès à ce dépôt.");
+  if (r.d.private !== true) throw new Error("Ce dépôt est public : tout le monde verrait votre inventaire. Rendez-le privé (Private) dans GitHub.");
+}
+async function lireDistant(cfg){
+  var r = await github(cfg, "GET", "/contents/donnees.json");
+  if (r.statut === 404) return null;
+  if (r.statut !== 200 || !r.d || !r.d.sha) throw new Error("Réponse inattendue de GitHub (" + r.statut + ").");
+  var c = r.d.content;
+  if (!c && r.d.size){          // au-delà de 1 Mo, GitHub ne donne le contenu que par cette autre adresse
+    var b = await github(cfg, "GET", "/git/blobs/" + r.d.sha);
+    if (b.statut !== 200 || !b.d) throw new Error("Réponse inattendue de GitHub (" + b.statut + ").");
+    c = b.d.content;
+  }
+  var e = null;
+  try{ e = nettoyer(JSON.parse(deBase64(c || ""))); }catch(x){ console.error(x); }
+  if (!e) throw new Error("Le fichier de GitHub est illisible. Rien n'a été envoyé ni modifié.");
+  return {sha:r.d.sha, etat:e};
+}
+function signature(e){
+  return JSON.stringify(LISTES.map(function(l){ return e[l].map(function(f){ return f.id + "|" + f.maj + "|" + (f.prec || []).join() + "|" + contenu(f); }).sort(); }));
+}
+async function passer(cfg){
+  var recus = 0;
+  for (var essai = 0; essai < 8; essai++){
+    var d = await lireDistant(cfg);
+    if (d){
+      var r = fusionner(etat, d.etat), b = r.bilan;
+      etat = r.etat;
+      recus += b.ajouts + b.modifs + b.suppressions;
+      if (b.conflits.length) await ecrireCle(CLE_CONFLITS, JSON.stringify(lireConflits().concat(b.conflits)));
+      if (!await enregistrer()) throw new Error("Cet appareil n'arrive pas à enregistrer les données reçues.");
+    }
+    if (!etat.locaux.length && !etat.pieces.length) return {recus:recus, vide:true};
+    var gen = sync.gen;
+    if (!d || signature(etat) !== signature(d.etat)){
+      var corps = {message:"Mise à jour", content:enBase64(JSON.stringify(Object.assign({app:"mon-atelier", version:1}, etat)))};
+      if (d) corps.sha = d.sha;
+      var p = await github(cfg, "PUT", "/contents/donnees.json", corps);
+      if (p.statut === 409 || p.statut === 422){
+        await new Promise(function(ok){ setTimeout(ok, 300 + Math.random() * 900); });
+        continue;
+      }
+      if (p.statut !== 200 && p.statut !== 201) throw new Error("GitHub a refusé l'envoi (" + p.statut + ").");
+    }
+    if (gen === sync.gen){ await ecrireCle(CLE_ATTENTE, null); return {recus:recus}; }
+  }
+  throw new Error("Un autre appareil écrit en même temps. Nouvel essai plus tard.");
+}
+async function synchroniser(){
+  var cfg = reglages();
+  if (!cfg) return;
+  if (sync.encours){ sync.encore = true; return; }
+  clearTimeout(sync.minuteur);
+  sync.encours = true; montrerSync();
+  try{
+    if (!sync.verifie){ await verifierDepot(cfg); sync.verifie = true; }
+    var r = await passer(cfg);
+    await ecrireCle(CLE_SYNC, new Date().toISOString());
+    sync.erreur = ""; sync.horsReseau = false;
+    if (r.recus){ toast(pluriel(r.recus, "changement reçu", "changements reçus") + "."); }
+  }catch(e){
+    sync.horsReseau = !!e.reseau; sync.erreur = e.reseau ? "" : e.message;
+    if (!e.reseau) console.error(e);
+  }
+  sync.encours = false;
+  montrerSync(); rafraichir();
+  if (sync.encore){ sync.encore = false; synchroniser(); }
+}
+function montrerSync(){
+  var b = document.getElementById("sync"), attente = lireCle(CLE_ATTENTE) === "1";
+  b.hidden = !reglages();
+  b.textContent = sync.encours ? "⏳ Synchronisation…" : sync.erreur ? "⚠️ Synchronisation" : sync.horsReseau ? (attente ? "📴 À envoyer" : "📴 Hors connexion") : attente ? "⬆️ À envoyer" : "✅ À jour";
+}
+window.addEventListener("online", synchroniser);
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible" || lireCle(CLE_ATTENTE) === "1") synchroniser();
+});
+setInterval(function(){ if (document.visibilityState === "visible") synchroniser(); }, 5 * 60 * 1000);
+
+/* ============================================================
+   ADRESSES   (local)-(meuble)(ligne)-(colonne)(alvéole) : AT-A03-2b
+   ============================================================ */
+function egal(a, b){ return a.toLowerCase() === b.toLowerCase(); }
+function deux(n){ return String(n).padStart(2, "0"); }
+function colonnesDe(meuble, ligne){
+  var p = meuble.lignes.find(function(x){ return ligne >= x.de && ligne <= x.a; });
+  return p ? p.colonnes : 0;
+}
+function lireAdresse(texte){
+  // Renvoie {code} ou {erreur}. Accepte les écritures courtes : a3-2b → AT-A03-2b
+  var s = String(texte).trim().replace(/[–—]/g, "-").replace(/\s*-\s*/g, "-");
+  if (!s) return {erreur:"Indiquez un emplacement."};
+  var locaux = actifs("locaux"), meubles = actifs("meubles");
+  var tiret = s.indexOf("-"), tete = tiret < 0 ? s : s.slice(0, tiret);
+  var local = locaux.find(function(l){ return egal(l.code, tete); });
+  var reste = local ? (tiret < 0 ? "" : s.slice(tiret + 1)) : s;
+  if (local && !reste) return {code: local.code};
+  var m = /^([a-z]{1,3})-?(\d{1,3})(?:-(\d{1,2})([a-z])?)?$/i.exec(reste);
+  var nomMeuble = m ? m[1] : reste.split("-")[0];
+  var choix = meubles.filter(function(x){ return egal(x.code, nomMeuble) && (!local || x.local === local.code); });
+  if (choix.length > 1) return {erreur:"Le meuble " + nomMeuble.toUpperCase() + " existe dans plusieurs locaux : écrivez aussi le local, par exemple " + choix[0].local + "-" + reste + "."};
+  var meuble = choix[0];
+  if (!meuble){
+    if (m) return {erreur:"Le meuble " + m[1].toUpperCase() + " n'existe pas" + (local ? " dans " + local.nom : "") + ". Créez-le dans l'onglet Locaux."};
+    if (local) return {code: local.code + "-" + reste};
+    return {erreur:"Emplacement inconnu. Exemples : A03-2, A03-2b, R, GM ou GM-étagère 1."};
+  }
+  var base = meuble.local + "-" + meuble.code;
+  if (!meuble.lignes.length){
+    var detail = reste.slice(meuble.code.length).replace(/^-/, "");
+    return {code: detail ? base + "-" + detail : base};
+  }
+  if (!m || !m[3]) return {erreur:"Précisez la ligne et la colonne, par exemple " + meuble.code + "03-2."};
+  var ligne = +m[2], col = +m[3], nb = colonnesDe(meuble, ligne), alv = (m[4] || "").toLowerCase();
+  if (!nb) return {erreur:"La ligne " + ligne + " n'existe pas dans " + meuble.nom + "."};
+  if (col < 1 || col > nb) return {erreur:"La ligne " + meuble.code + deux(ligne) + " n'a que " + nb + " colonnes."};
+  if (alv && ALVEOLES.indexOf(alv) < 0) return {erreur:"Les alvéoles vont de a à d."};
+  return {code: base + deux(ligne) + "-" + col + alv};
+}
+function sansAlveole(code){ return code.replace(/^(.*\d-\d+)[a-d]$/, "$1"); }
+function decomposer(code){
+  var i = code.indexOf("-");
+  return i < 0 ? {local:code, reste:""} : {local:code.slice(0, i), reste:code.slice(i + 1)};
+}
+function meubleDe(code){
+  var d = decomposer(code);
+  return actifs("meubles").find(function(m){
+    if (m.local !== d.local) return false;
+    if (!m.lignes.length) return d.reste === m.code || d.reste.indexOf(m.code + "-") === 0;
+    return new RegExp("^" + m.code + "\\d+-\\d+[a-d]?$").test(d.reste);
+  });
+}
+function enClair(code){
+  var d = decomposer(code), l = actifs("locaux").find(function(x){ return x.code === d.local; });
+  var bouts = [l ? l.nom : d.local], m = meubleDe(code);
+  if (m){
+    bouts.push(m.nom);
+    var g = /(\d+)-(\d+)([a-d]?)$/.exec(d.reste);
+    if (m.lignes.length && g){ bouts.push("ligne " + (+g[1]), "colonne " + g[2]); if (g[3]) bouts.push("alvéole " + g[3]); }
+    else if (d.reste.length > m.code.length) bouts.push(d.reste.slice(m.code.length + 1));
+  } else if (d.reste) bouts.push(d.reste);
+  return bouts.join(", ");
+}
+function casiersDe(meuble){
+  var out = [];
+  meuble.lignes.slice().sort(function(a, b){ return a.de - b.de; }).forEach(function(p){
+    for (var l = p.de; l <= p.a; l++){
+      var rang = {ligne:l, casiers:[]};
+      for (var c = 1; c <= p.colonnes; c++) rang.casiers.push(meuble.local + "-" + meuble.code + deux(l) + "-" + c);
+      out.push(rang);
+    }
+  });
+  return out;
+}
+function occupation(){
+  // casier → [{piece, lieu}]
+  var o = new Map();
+  piecesActives().forEach(function(p){
+    p.lieux.forEach(function(l){
+      var b = sansAlveole(l);
+      if (!o.has(b)) o.set(b, []);
+      o.get(b).push({piece:p, lieu:l});
+    });
+  });
+  return o;
+}
+
+/* ============================================================
+   RECHERCHE
+   ============================================================ */
+function normal(s){
+  return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/×/g, "x")
+    .replace(/(\d),(\d)/g, "$1.$2");
+}
+function mots(s){ return normal(s).split(/[^a-z0-9.]+/).map(function(m){ return m.replace(/^\.+|\.+$/g, ""); }).filter(Boolean); }
+function motsDe(p){
+  var out = mots([p.nom, p.desc, p.cat, p.note].join(" "));
+  Object.keys(p.car).forEach(function(k){
+    out = out.concat(mots(p.car[k]));
+    if (k === "Diamètre") mots(p.car[k]).forEach(function(v){ out.push("m" + v, "d" + v); });
+  });
+  out.slice().forEach(function(m){ var r = /^m(\d.*x.*)$/.exec(m); if (r) out.push(r[1]); });
+  return out;
+}
+var cacheMots = new WeakMap();
+function motsEnCache(p){
+  if (!cacheMots.has(p)) cacheMots.set(p, motsDe(p));
+  return cacheMots.get(p);
+}
+function correspondMot(liste, q, frappe){
+  if (/\d/.test(q)) return liste.some(function(m){
+    // m1 ne doit pas trouver m10, mais m6 doit trouver m6x20
+    return m === q || (m.indexOf(q) === 0 && (frappe || !/[\d.]/.test(m.charAt(q.length))));
+  });
+  if (q.length === 1) return liste.indexOf(q) >= 0;
+  var court = q.length > 3 ? q.replace(/s$/, "") : q;
+  return liste.some(function(m){ return m.indexOf(court) === 0; });
+}
+function filtreTexte(texte){
+  // Chaque terme doit être trouvé, dans les mots de la pièce ou comme adresse.
+  var tests = texte.trim().split(/\s+/).filter(Boolean).map(function(t){
+    var adr = /\d-\d|^[a-z]{1,4}-/i.test(t) ? lireAdresse(t) : {}, qs = mots(t);
+    // Une cote que personne ne porte exactement (m8x, m8x2) est sans doute en cours de frappe : on accepte le début.
+    var frappe = qs.map(function(q){ return /\d/.test(q) && !piecesActives().some(function(p){ return correspondMot(motsEnCache(p), q); }); });
+    return function(p, liste){
+      if (adr.code && p.lieux.some(function(l){ return l === adr.code || sansAlveole(l) === adr.code || l.indexOf(adr.code + "-") === 0; })) return true;
+      return qs.length > 0 && qs.every(function(q, i){ return correspondMot(liste, q, frappe[i]); });
+    };
+  });
+  return function(p){
+    var liste = motsEnCache(p);
+    return tests.every(function(t){ return t(p, liste); });
+  };
+}
+var ORDRE_CAR = ["Diamètre","Longueur","Tête","Type","Matière","Empreinte","Pas","Dimensions"];
+function trierCles(ks){
+  return ks.sort(function(a, b){
+    var i = ORDRE_CAR.indexOf(a), j = ORDRE_CAR.indexOf(b);
+    return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.localeCompare(b, "fr");
+  });
+}
+function nombre(s){ var n = parseFloat(String(s === undefined ? "" : s).replace(",", ".")); return isNaN(n) ? Infinity : n; }
+function compareVal(a, b){
+  var x = nombre(a), y = nombre(b);
+  return x === y ? String(a).localeCompare(String(b), "fr", {numeric:true}) : x - y;
+}
+function comparePiece(a, b){
+  return a.cat.localeCompare(b.cat, "fr")
+    || String(a.car["Tête"] || a.car["Type"] || "").localeCompare(String(b.car["Tête"] || b.car["Type"] || ""), "fr")
+    || compareVal(a.car["Diamètre"], b.car["Diamètre"]) || compareVal(a.car["Longueur"], b.car["Longueur"])
+    || a.nom.localeCompare(b.nom, "fr", {numeric:true});
+}
+
+/* ============================================================
+   OUTILS D'AFFICHAGE
+   ============================================================ */
+function el(tag, attrs, enfants){
+  var n = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function(k){
+    var v = attrs[k];
+    if (v === null || v === undefined || v === false) return;
+    if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), v);
+    else if (k === "value") n.value = v;
+    else if (k === "checked") n.checked = !!v;
+    else n.setAttribute(k, v === true ? "" : v);
+  });
+  [].concat(enfants === undefined ? [] : enfants).forEach(function(c){
+    if (c === null || c === undefined || c === false) return;
+    n.appendChild(typeof c === "object" ? c : document.createTextNode(String(c)));
+  });
+  return n;
+}
+function bouton(texte, action, classe){ return el("button", {type:"button", class:"btn " + (classe || ""), onclick:action}, texte); }
+function toast(msg){
+  var t = el("div", {class:"toast"}, msg);
+  document.getElementById("toasts").appendChild(t);
+  setTimeout(function(){ t.remove(); }, Math.max(3500, msg.length * 65));
+}
+var compteur = 0;
+function champ(libelle, controle, aide){
+  if (!controle.id) controle.id = "c" + (++compteur);
+  return el("div", {class:"field"}, [el("label", {for:controle.id}, libelle), controle, aide ? el("div", {class:"hint"}, aide) : null]);
+}
+function liste(options, valeur){
+  var s = el("select", {}, options.map(function(o){ return el("option", {value:o[0]}, o[1]); }));
+  s.value = valeur;
+  return s;
+}
+function puce(code){
+  var d = decomposer(code), m = meubleDe(code);
+  return el("span", {class:"lieu" + (m && m.lignes.length ? "" : " autre"), title:enClair(code)},
+    d.reste ? [el("small", {}, d.local + "-"), d.reste, m && !m.lignes.length ? el("small", {}, " " + m.nom) : null] : [d.local, el("small", {}, " " + enClair(code))]);
+}
+function pluriel(n, mot, plur){ return n + " " + (n > 1 ? (plur || mot + "s") : mot); }
+
+var racineModale = document.getElementById("modal-root"), focusAvant = null;
+function fermer(){
+  racineModale.textContent = "";
+  document.body.style.overflow = "";
+  if (focusAvant && document.contains(focusAvant)) focusAvant.focus();
+  focusAvant = null;
+  if (aRafraichir) rafraichir();
+}
+function ouvrir(titre, contenuModale, actions){
+  if (!racineModale.firstChild) focusAvant = document.activeElement;
+  racineModale.textContent = "";
+  var idTitre = "t" + (++compteur);
+  var boite = el("div", {class:"modal-box", role:"dialog", "aria-modal":"true", "aria-labelledby":idTitre, tabindex:"-1"}, [
+    el("div", {class:"modal-header"}, [el("h2", {id:idTitre}, titre), el("button", {type:"button", class:"modal-close", "aria-label":"Fermer", onclick:fermer}, "✕")]),
+    el("div", {}, contenuModale),
+    actions && actions.length ? el("div", {class:"modal-actions"}, actions) : null
+  ]);
+  racineModale.appendChild(el("div", {class:"modal-overlay"}, boite));
+  document.body.style.overflow = "hidden";
+  boite.focus();
+}
+document.addEventListener("keydown", function(e){
+  if (!racineModale.firstChild) return;
+  if (e.key === "Escape"){ fermer(); return; }
+  if (e.key !== "Tab") return;
+  var f = racineModale.querySelectorAll("button,input,select,textarea,summary");
+  if (!f.length) return;
+  var der = f[f.length - 1], act = document.activeElement;
+  if (e.shiftKey && (act === f[0] || !racineModale.contains(act) || act.getAttribute("role") === "dialog")){ e.preventDefault(); der.focus(); }
+  else if (!e.shiftKey && act === der){ e.preventDefault(); f[0].focus(); }
+});
+function confirmer(titre, texte, libelle, action){
+  ouvrir(titre, el("p", {}, texte), [bouton("Annuler", fermer), bouton(libelle, function(){ fermer(); action(); }, "btn-primary")]);
+}
+
+/* ============================================================
+   VUE : RECHERCHER
+   ============================================================ */
+var rech = {texte:"", cat:"", car:{}, limite:60, ouvert:window.innerWidth > 680};
+
+function vueRecherche(){
+  var w = el("div");
+  if (!actifs("locaux").length && !piecesActives().length) return accueil();
+  w.appendChild(el("div", {class:"heading"}, [el("h2", {class:"view-title"}, "Rechercher"), bouton("➕ Ajouter une pièce", function(){ formPiece(null); }, "btn-primary")]));
+  var nc = lireConflits().length;
+  if (nc) w.appendChild(el("div", {class:"panel banner"}, [el("p", {}, pluriel(nc, "fiche a été modifiée", "fiches ont été modifiées") + " sur deux appareils à la fois."), bouton("Voir", voirConflits, "btn-yellow btn-sm")]));
+  if (!reglages() && modifsNonSauvees() >= 20)
+    w.appendChild(el("div", {class:"panel banner"}, [el("p", {}, modifsNonSauvees() + " modifications ne sont pas encore sauvegardées dans un fichier."), bouton("💾 Sauvegarder", exporter, "btn-yellow btn-sm")]));
+  var saisie = el("input", {class:"search-input", type:"search", value:rech.texte, placeholder:"Ex : vis chc m6 inox", autocomplete:"off", autocapitalize:"off", spellcheck:"false", "aria-label":"Rechercher une pièce",
+    oninput:function(){ rech.texte = saisie.value; rech.limite = 60; resultats(); }});
+  var filtres = el("div", {class:"filter-grid"}), resume = el("summary");
+  var details = el("details", {class:"filters", ontoggle:function(){ rech.ouvert = details.open; }}, [resume, filtres]);
+  details.open = rech.ouvert;
+  var zone = el("div", {"aria-live":"off"});
+  w.appendChild(el("div", {class:"panel"}, [saisie, el("div", {class:"hint"}, "Tapez un ou plusieurs mots, dans n'importe quel ordre, ou une adresse comme B14-5."), details]));
+  w.appendChild(zone);
+
+  function garde(p, ft, saufCle){
+    if (saufCle !== "cat" && rech.cat && p.cat !== rech.cat) return false;
+    for (var k in rech.car) if (k !== saufCle && String(p.car[k]) !== rech.car[k]) return false;
+    return ft(p);
+  }
+  function selecteur(cle, titre, valeur, pieces, lire, changer){
+    var n = new Map();
+    pieces.forEach(function(p){ var v = lire(p); if (v !== undefined && v !== "") n.set(String(v), (n.get(String(v)) || 0) + 1); });
+    if (valeur && !n.has(valeur)) n.set(valeur, 0);
+    if (!valeur && n.size < 2) return;
+    var vals = Array.from(n.keys()).sort(compareVal);
+    var s = liste([["", "Tous"]].concat(vals.map(function(v){ return [v, v + " (" + n.get(v) + ")"]; })), valeur || "");
+    if (valeur) s.className = "filter-on";
+    s.id = "f-" + cle;
+    s.addEventListener("change", function(){ changer(s.value); rech.limite = 60; resultats(); var r = document.getElementById("f-" + cle); if (r) r.focus(); });
+    filtres.appendChild(champ(titre, s));
+  }
+  function resultats(){
+    var toutes = piecesActives(), ft = filtreTexte(rech.texte);
+    var trouvees = toutes.filter(function(p){ return garde(p, ft); }).sort(comparePiece);
+    filtres.textContent = "";
+    selecteur("cat", "Catégorie", rech.cat, toutes.filter(function(p){ return garde(p, ft, "cat"); }), function(p){ return p.cat; }, function(v){ rech.cat = v; rech.car = {}; });
+    var cles = {};
+    trouvees.forEach(function(p){ Object.keys(p.car).forEach(function(k){ cles[k] = 1; }); });
+    Object.keys(rech.car).forEach(function(k){ cles[k] = 1; });
+    trierCles(Object.keys(cles)).forEach(function(k){
+      selecteur(k, k, rech.car[k], toutes.filter(function(p){ return garde(p, ft, k); }), function(p){ return p.car[k]; },
+        function(v){ if (v) rech.car[k] = v; else delete rech.car[k]; });
+    });
+    var nb = Object.keys(rech.car).length + (rech.cat ? 1 : 0);
+    resume.textContent = "Filtrer par caractéristique" + (nb ? " (" + pluriel(nb, "actif") + ")" : "");
+    zone.textContent = "";
+    zone.appendChild(el("div", {class:"count-row"}, [el("span", {}, trouvees.length ? pluriel(trouvees.length, "pièce") : "Aucune pièce trouvée"),
+      nb || rech.texte ? bouton("Tout effacer", function(){ rech.texte = saisie.value = ""; rech.cat = ""; rech.car = {}; rech.limite = 60; resultats(); saisie.focus(); }, "btn-sm") : null]));
+    trouvees.slice(0, rech.limite).forEach(function(p){ zone.appendChild(cartePiece(p)); });
+    if (trouvees.length > rech.limite)
+      zone.appendChild(bouton("Afficher les " + (trouvees.length - rech.limite) + " suivantes", function(){ rech.limite = Infinity; resultats(); }));
+    if (!trouvees.length) zone.appendChild(el("div", {class:"panel"}, el("p", {}, "Essayez avec moins de mots, ou effacez un filtre.")));
+  }
+  resultats();
+  return w;
+}
+function cartePiece(p, apres){
+  return el("button", {type:"button", class:"piece", onclick:function(){ (apres || fichePiece)(p.id); }}, [
+    el("span", {class:"piece-main"}, [el("span", {class:"piece-name"}, p.nom), el("span", {class:"piece-sub"}, p.desc || p.cat)]),
+    el("span", {class:"lieux"}, p.lieux.length ? p.lieux.map(puce) : el("span", {class:"piece-sub"}, "Non rangée"))
+  ]);
+}
+function accueil(){
+  return el("div", {class:"panel"}, [
+    el("h2", {class:"view-title"}, "Bienvenue"),
+    el("p", {}, "Cet appareil ne contient encore aucune donnée."),
+    el("p", {}, "Premier appareil : chargez votre dernière sauvegarde. Appareils suivants : connectez la synchronisation, tout arrivera tout seul."),
+    el("div", {class:"btn-row"}, [
+      choixFichier("📂 Charger mes données", "btn-primary", function(d){
+        remplacerTout(d).then(function(ok){ if (ok) toast(pluriel(piecesActives().length, "pièce chargée", "pièces chargées") + "."); });
+        rendre();
+      }),
+      reglages() ? null : bouton("🔄 Connecter la synchronisation", formSync, "btn-yellow")
+    ])
+  ]);
+}
+
+function trouverPiece(id){ return piecesActives().find(function(p){ return p.id === id; }); }
+
+function fichePiece(id){
+  var p = trouverPiece(id);
+  if (!p) return;
+  var car = el("dl", {class:"car"}, [el("dt", {}, "Catégorie"), el("dd", {}, p.cat)]);
+  trierCles(Object.keys(p.car)).forEach(function(k){ car.appendChild(el("dt", {}, k)); car.appendChild(el("dd", {}, p.car[k])); });
+  ouvrir(p.nom, [
+    p.desc ? el("p", {}, p.desc) : null,
+    el("h3", {class:"subhead"}, "Où la trouver"),
+    p.lieux.length ? el("div", {}, p.lieux.map(function(l){
+      return el("div", {class:"item"}, [el("div", {}, [puce(l), el("div", {class:"hint"}, enClair(l))]), bouton("📍 Déplacer", function(){ formDeplacer(id, l); }, "btn-sm")]);
+    })) : el("p", {}, "Cette pièce n'est rangée nulle part. Modifiez-la pour indiquer un emplacement."),
+    el("h3", {class:"subhead"}, "Caractéristiques"), car,
+    p.note ? [el("h3", {class:"subhead"}, "Note")][0] : null, p.note ? el("p", {}, p.note) : null
+  ], [
+    bouton("🗑️ Supprimer", function(){
+      confirmer("Supprimer cette pièce ?", "« " + p.nom + " » sera retirée de l'inventaire, avec " + (p.lieux.length > 1 ? "ses " + p.lieux.length + " emplacements." : "son emplacement."), "Supprimer", function(){ supprimer("pieces", id); toast("Pièce supprimée."); rendre(); });
+    }),
+    bouton("📋 Dupliquer", function(){ formPiece(Object.assign({}, p, {id:null, lieux:[], nom:p.nom}), {copie:true}); }),
+    bouton("✏️ Modifier", function(){ formPiece(p); }, "btn-yellow")
+  ]);
+}
+
+/* ---------- Choix d'un emplacement ---------- */
+function champLieu(valeur, idPiece){
+  var info = el("div", {class:"hint"}), vides = el("div");
+  var saisie = el("input", {type:"text", value:valeur || "", placeholder:"Ex : A03-2 ou A03-2b", autocomplete:"off", autocapitalize:"off", spellcheck:"false", "aria-label":"Emplacement",
+    oninput:verifier});
+  function verifier(){
+    var t = saisie.value.trim();
+    info.className = "hint"; info.textContent = "";
+    if (!t) return null;
+    var r = lireAdresse(t);
+    if (r.erreur){ info.className = "error"; info.textContent = r.erreur; return r; }
+    var occ = (occupation().get(sansAlveole(r.code)) || []).filter(function(o){ return o.piece.id !== idPiece; });
+    var grille = meubleDe(r.code);
+    info.textContent = r.code + " · " + enClair(r.code);
+    if (grille && grille.lignes.length) info.textContent += occ.length
+      ? ". Contient déjà : " + occ.map(function(o){ return o.piece.nom + (o.lieu !== sansAlveole(o.lieu) ? " (alvéole " + o.lieu.slice(-1) + ")" : ""); }).join(", ") + "."
+      : occupation().has(sansAlveole(r.code)) ? ". Aucune autre pièce dans ce casier." : ". Casier vide.";
+    return r;
+  }
+  function montrerVides(){
+    if (vides.firstChild){ vides.textContent = ""; return; }
+    var occ = occupation();
+    actifs("meubles").filter(function(m){ return m.lignes.length; }).forEach(function(m){
+      var libres = [].concat.apply([], casiersDe(m).map(function(r){ return r.casiers; })).filter(function(c){ return !occ.has(c); });
+      vides.appendChild(el("h3", {class:"subhead"}, m.nom + " : " + pluriel(libres.length, "casier vide", "casiers vides")));
+      vides.appendChild(el("div", {class:"liste-vides"}, libres.map(function(c){
+        return el("button", {type:"button", class:"casier vide", onclick:function(){ saisie.value = decomposer(c).reste; if (actifs("meubles").filter(function(x){ return x.code === m.code; }).length > 1) saisie.value = c; vides.textContent = ""; verifier(); saisie.focus(); }}, decomposer(c).reste);
+      })));
+    });
+  }
+  verifier();
+  return {
+    noeud: el("div", {}, [saisie, info, el("div", {class:"btn-row", style:"margin-top:.4rem"}, bouton("Choisir un casier vide", montrerVides, "btn-sm")), vides]),
+    saisie: saisie, lire: function(){ return saisie.value.trim() ? verifier() : null; }
+  };
+}
+function formDeplacer(id, ancien){
+  var p = trouverPiece(id), c = champLieu("", id), err = el("div", {class:"error", role:"alert"});
+  ouvrir("Déplacer " + p.nom, [el("p", {}, ["Emplacement actuel : ", puce(ancien)]), el("div", {class:"field"}, [el("label", {}, "Nouvel emplacement"), c.noeud]), err], [
+    bouton("Annuler", function(){ fichePiece(id); }),
+    bouton("Déplacer", function(){
+      var r = c.lire(), q = trouverPiece(id);
+      if (!q){ fermer(); toast("Cette pièce n'existe plus."); return; }
+      if (!r){ err.textContent = "Indiquez le nouvel emplacement."; return; }
+      if (r.erreur) return;
+      if (q.lieux.indexOf(r.code) >= 0){ err.textContent = "Cette pièce y est déjà."; return; }
+      poser("pieces", Object.assign({}, q, {lieux:q.lieux.map(function(l){ return l === ancien ? r.code : l; })}));
+      toast(q.nom + " → " + r.code); rendre(); fichePiece(id);
+    }, "btn-primary")
+  ]);
+  c.saisie.focus();
+}
+
+/* ---------- Ajouter / modifier ---------- */
+function formPiece(p, opt){
+  opt = opt || {};
+  var neuve = !p || !p.id, base = p || {nom:"", desc:"", cat:opt.cat || "", car:{}, lieux:opt.lieu ? [opt.lieu] : [], note:""};
+  var avertis = false, err = el("div", {class:"error", role:"alert"});
+  var cats = Array.from(new Set(piecesActives().map(function(x){ return x.cat; }))).sort(function(a, b){ return a.localeCompare(b, "fr"); });
+  var iCat = el("input", {type:"text", list:"dl-cat", value:base.cat, autocomplete:"off", onchange:function(){ if (neuve) proposerCles(); }});
+  var iNom = el("input", {type:"text", value:base.nom, autocomplete:"off", placeholder:"Ex : Vis CHC M6x20", oninput:function(){ avertis = false; }});
+  var iDesc = el("input", {type:"text", value:base.desc, autocomplete:"off"}), iNote = el("textarea", {value:base.note});
+  var zoneCar = el("div"), zoneLieux = el("div"), lieux = [];
+
+  function ligneCar(k, v){
+    var ik = el("input", {type:"text", list:"dl-cle", value:k, placeholder:"Caractéristique", "aria-label":"Caractéristique", autocomplete:"off"});
+    var iv = el("input", {type:"text", list:"dl-val", value:v, placeholder:"Valeur", "aria-label":"Valeur de " + (k || "la caractéristique"), autocomplete:"off", onfocus:function(){
+      dlVal.textContent = "";
+      Array.from(new Set(piecesActives().map(function(x){ return x.car[ik.value.trim()]; }).filter(Boolean).map(String))).sort(compareVal).forEach(function(x){ dlVal.appendChild(el("option", {value:x})); });
+    }});
+    var r = el("div", {class:"car-row"}, [ik, iv, el("button", {type:"button", class:"x", "aria-label":"Retirer cette caractéristique", onclick:function(){ r.remove(); }}, "✕")]);
+    zoneCar.appendChild(r);
+  }
+  function lignesCar(){ return Array.from(zoneCar.children).map(function(r){ var i = r.querySelectorAll("input"); return [i[0].value.trim(), i[1].value.trim()]; }); }
+  function proposerCles(){
+    // Pour une nouvelle pièce, on propose les caractéristiques habituelles de la catégorie.
+    var garder = lignesCar().filter(function(x){ return x[1]; }), n = {}, tot = 0;
+    piecesActives().forEach(function(x){ if (x.cat === iCat.value.trim()){ tot++; Object.keys(x.car).forEach(function(k){ n[k] = (n[k] || 0) + 1; }); } });
+    var cles = trierCles(Object.keys(n).filter(function(k){ return n[k] >= tot / 4; }));
+    zoneCar.textContent = "";
+    garder.forEach(function(x){ ligneCar(x[0], x[1]); });
+    cles.forEach(function(k){ if (!garder.some(function(x){ return x[0] === k; })) ligneCar(k, ""); });
+  }
+  function ligneLieu(v){
+    var c = champLieu(v, base.id), item = {c:c};
+    var r = el("div", {class:"lieu-row"}, el("div", {}, [c.noeud, el("button", {type:"button", class:"x", "aria-label":"Retirer cet emplacement", style:"height:2.6rem", onclick:function(){ r.remove(); lieux.splice(lieux.indexOf(item), 1); }}, "✕")]));
+    lieux.push(item); zoneLieux.appendChild(r);
+  }
+  var cles = {}, dlVal = el("datalist", {id:"dl-val"});
+  piecesActives().forEach(function(x){ Object.keys(x.car).forEach(function(k){ cles[k] = 1; }); });
+  trierCles(Object.keys(base.car)).forEach(function(k){ ligneCar(k, base.car[k]); });
+  if (neuve && base.cat && !Object.keys(base.car).length) proposerCles();
+  (base.lieux.length ? base.lieux : [""]).forEach(ligneLieu);
+
+  ouvrir(neuve ? (opt.copie ? "Copie à adapter" : "Ajouter une pièce") : "Modifier la pièce", [
+    opt.copie ? el("p", {}, "Changez ce qui diffère (la longueur, par exemple) dans le nom et dans les caractéristiques, puis indiquez l'emplacement.") : null,
+    champ("Catégorie", iCat, "Choisissez dans la liste, ou écrivez une nouvelle catégorie."),
+    champ("Nom", iNom),
+    el("h3", {class:"subhead"}, "Emplacements"), zoneLieux,
+    bouton("➕ Autre emplacement", function(){ ligneLieu(""); }, "btn-sm"),
+    el("h3", {class:"subhead"}, "Caractéristiques"), zoneCar,
+    bouton("➕ Autre caractéristique", function(){ ligneCar("", ""); }, "btn-sm"),
+    el("div", {style:"height:1rem"}),
+    champ("Description (facultative)", iDesc), champ("Note (facultative)", iNote), err,
+    el("datalist", {id:"dl-cat"}, cats.map(function(c){ return el("option", {value:c}); })),
+    el("datalist", {id:"dl-cle"}, trierCles(Object.keys(cles)).map(function(c){ return el("option", {value:c}); })), dlVal
+  ], [bouton("Annuler", function(){ if (neuve) fermer(); else fichePiece(base.id); }), bouton("Enregistrer", valider, "btn-primary")]);
+  (neuve ? iCat : iNom).focus();
+
+  function valider(){
+    err.textContent = "";
+    var nom = iNom.value.trim(), car = {}, codes = [], mauvais = false;
+    if (!nom){ err.textContent = "Donnez un nom à la pièce."; iNom.focus(); return; }
+    var l = lignesCar();
+    for (var i = 0; i < l.length; i++){
+      if (!l[i][1]) continue;
+      if (!l[i][0]){ err.textContent = "La valeur « " + l[i][1] + " » n'a pas de nom de caractéristique."; return; }
+      car[l[i][0]] = l[i][1];
+    }
+    lieux.forEach(function(x){ var r = x.c.lire(); if (!r) return; if (r.erreur) mauvais = true; else if (codes.indexOf(r.code) < 0) codes.push(r.code); });
+    if (mauvais){ err.textContent = "Corrigez l'emplacement signalé en rouge."; return; }
+    var jumelle = piecesActives().find(function(x){ return x.id !== base.id && normal(x.nom) === normal(nom); });
+    if (jumelle && nom !== A_IDENTIFIER && !avertis){
+      avertis = true;
+      err.textContent = "« " + jumelle.nom + " » existe déjà" + (jumelle.lieux.length ? " (" + jumelle.lieux.join(", ") + ")" : "") + ". Cliquez encore sur Enregistrer pour garder les deux.";
+      return;
+    }
+    // On repart de la fiche actuelle, pour ne perdre aucun champ ajouté par une version plus récente.
+    var actuelle = neuve ? {} : etat.pieces.find(function(x){ return x.id === base.id; }) || base;
+    if (!neuve && contenu(actuelle) !== contenu(base)){
+      err.textContent = actuelle.suppr ? "Cette pièce vient d'être supprimée sur un autre appareil. Cliquez encore sur Enregistrer pour la garder avec votre saisie."
+        : "Cette pièce vient d'être modifiée sur un autre appareil (" + actuelle.nom + ", " + (actuelle.lieux.join(", ") || "non rangée") + "). Cliquez encore sur Enregistrer pour garder votre saisie à la place.";
+      base = Object.assign({}, actuelle);
+      return;
+    }
+    var fiche = Object.assign({}, actuelle,
+      {id:neuve ? uid() : base.id, nom:nom, cat:iCat.value.trim() || "Divers", desc:iDesc.value.trim(), note:iNote.value.trim(), car:car, lieux:codes});
+    delete fiche.suppr;
+    if (poser("pieces", fiche)) toast(neuve ? "Pièce ajoutée." : "Modifications enregistrées.");
+    rendre(); fichePiece(fiche.id);
+  }
+}
+
+/* ============================================================
+   VUE : CASIERS
+   ============================================================ */
+var vc = {meuble:"", vides:true};
+function vueCasiers(){
+  var w = el("div"), occ = occupation();
+  var meubles = actifs("meubles").filter(function(m){ return m.lignes.length; });
+  w.appendChild(el("div", {class:"heading"}, el("h2", {class:"view-title"}, "Casiers")));
+  if (!meubles.length){ w.appendChild(el("div", {class:"panel"}, el("p", {}, "Aucun meuble à casiers. Créez-en un dans l'onglet Locaux."))); return w; }
+  var choisis = meubles.filter(function(m){ return !vc.meuble || m.id === vc.meuble; }), total = 0, libres = 0;
+  var blocs = choisis.map(function(m){
+    var rangs = casiersDe(m), n = 0, t = 0, max = 0;
+    rangs.forEach(function(r){ max = Math.max(max, r.casiers.length); r.casiers.forEach(function(c){ t++; if (!occ.has(c)) n++; }); });
+    total += t; libres += n;
+    var corps = el("div");
+    rangs.forEach(function(r){
+      var montres = r.casiers.filter(function(c){ return !vc.vides || !occ.has(c); });
+      if (!montres.length) return;
+      // Une ligne à 4 colonnes occupe toute la largeur : ses casiers sont plus grands.
+      corps.appendChild(el("div", {class:"rang", style:"grid-template-columns:repeat(" + r.casiers.length + ",1fr)"}, r.casiers.map(function(c){
+        var o = occ.get(c) || [], cache = vc.vides && o.length;
+        if (cache) return el("span", {class:"casier ghost", "aria-hidden":"true"});
+        var refs = new Set(o.map(function(x){ return x.piece.id; })).size;
+        return el("button", {type:"button", class:"casier " + (o.length ? (refs > 1 ? "partage" : "plein") : "vide"), onclick:function(){ ficheCasier(c); }},
+          [decomposer(c).reste, el("small", {}, o.length ? pluriel(refs, "réf.", "réf.") : "vide")]);
+      })));
+    });
+    return el("div", {class:"panel"}, [el("h3", {}, m.nom + " : " + n + " vides sur " + t), n || !vc.vides ? corps : el("p", {}, "Aucun casier vide.")]);
+  });
+  var sel = liste([["", "Tous les meubles"]].concat(meubles.map(function(m){ return [m.id, m.nom + " (" + m.local + ")"]; })), vc.meuble);
+  sel.addEventListener("change", function(){ vc.meuble = sel.value; rendre(); });
+  var coche = el("input", {type:"checkbox", checked:vc.vides, onchange:function(){ vc.vides = coche.checked; rendre(); }});
+  w.appendChild(el("div", {class:"panel"}, [
+    el("h3", {}, pluriel(libres, "casier vide", "casiers vides") + " sur " + total),
+    champ("Meuble", sel), el("label", {class:"check"}, [coche, "Montrer seulement les casiers vides"]),
+    el("div", {class:"hint"}, "« Vide » veut dire que rien n'y est enregistré. Si vous y trouvez quelque chose, touchez le casier pour le signaler.")
+  ]));
+  if (!vc.vides) w.appendChild(el("div", {class:"legend"}, [["vide","Vide"],["plein","Une référence"],["partage","Plusieurs références"]].map(function(x){ return el("span", {}, [el("i", {class:"sw " + x[0]}), x[1]]); })));
+  blocs.forEach(function(b){ w.appendChild(b); });
+  return w;
+}
+function ficheCasier(code){
+  var o = occupation().get(code) || [], court = decomposer(code).reste, utilisees = {};
+  o.forEach(function(x){ if (x.lieu !== code) utilisees[x.lieu.slice(-1)] = 1; });
+  var suivante = ALVEOLES.split("").find(function(a){ return !utilisees[a]; });
+  ouvrir("Casier " + court, [
+    el("p", {}, enClair(code)),
+    o.length ? el("div", {}, o.map(function(x){
+      return el("div", {}, [x.lieu !== code ? el("div", {class:"hint"}, "Alvéole " + x.lieu.slice(-1)) : null, cartePiece(x.piece)]);
+    })) : el("p", {}, "Rien n'est enregistré dans ce casier.")
+  ], [
+    o.length ? null : bouton("Il n'est pas vide", function(){
+      poser("pieces", {id:uid(), cat:"À identifier", nom:A_IDENTIFIER, desc:"", car:{}, lieux:[code], note:""});
+      toast(court + " est marqué « à identifier »."); fermer(); rendre();
+    }),
+    !o.length || suivante ? bouton("➕ Ranger une pièce ici", function(){ formPiece(null, {lieu:o.length ? code + suivante : code}); }, "btn-primary") : null
+  ].filter(Boolean));
+}
+
+/* ============================================================
+   VUE : LOCAUX
+   ============================================================ */
+function vueLocaux(){
+  var w = el("div"), n = {}, pieces = piecesActives();
+  pieces.forEach(function(p){ new Set(p.lieux.map(function(l){ return decomposer(l).local; })).forEach(function(c){ n[c] = (n[c] || 0) + 1; }); });
+  w.appendChild(el("div", {class:"heading"}, [el("h2", {class:"view-title"}, "Locaux"), el("div", {class:"btn-row"}, [bouton("➕ Local", function(){ formLocal(null); }), bouton("➕ Meuble", formMeuble)])]));
+  var bloc = el("div", {class:"panel"});
+  actifs("locaux").forEach(function(l){
+    var meubles = actifs("meubles").filter(function(m){ return m.local === l.code; });
+    bloc.appendChild(el("div", {class:"item"}, [
+      el("div", {}, [el("strong", {}, l.code + " · " + l.nom), el("div", {class:"hint"}, n[l.code] ? pluriel(n[l.code], "pièce") : "Aucune pièce")]),
+      el("div", {class:"btn-row"}, meubles.map(function(m){ return bouton(m.nom, function(){ ficheMeuble(m); }, "btn-sm btn-yellow"); }).concat([bouton("✏️", function(){ formLocal(l); }, "btn-sm")]))
+    ]));
+    bloc.lastChild.lastChild.lastChild.setAttribute("aria-label", "Modifier " + l.nom);
+  });
+  w.appendChild(bloc);
+  return w;
+}
+function utilise(test){ return piecesActives().some(function(p){ return p.lieux.some(test); }); }
+function formLocal(l){
+  var iCode = el("input", {type:"text", value:l ? l.code : "", maxlength:"4", autocomplete:"off", autocapitalize:"off", disabled:!!l});
+  var iNom = el("input", {type:"text", value:l ? l.nom : "", autocomplete:"off"}), err = el("div", {class:"error", role:"alert"});
+  ouvrir(l ? "Modifier " + l.nom : "Ajouter un local", [champ("Code", iCode, l ? "Le code figure dans les adresses, il ne change plus." : "2 à 4 lettres. Exemple : GrM."), champ("Nom", iNom), err], [
+    l ? bouton("🗑️ Supprimer", function(){
+      if (utilise(function(x){ return decomposer(x).local === l.code; })){ err.textContent = "Des pièces sont rangées dans ce local : déplacez-les d'abord."; return; }
+      if (actifs("meubles").some(function(m){ return m.local === l.code; })){ err.textContent = "Ce local contient des meubles : supprimez-les d'abord."; return; }
+      confirmer("Supprimer " + l.nom + " ?", "Le local sera retiré de la liste.", "Supprimer", function(){ supprimer("locaux", l.id); rendre(); });
+    }) : null,
+    bouton("Annuler", fermer),
+    bouton("Enregistrer", function(){
+      var code = iCode.value.trim(), nom = iNom.value.trim();
+      if (!/^[A-Za-z]{2,4}$/.test(code)){ err.textContent = "Le code doit avoir 2 à 4 lettres, sans accent."; return; }
+      if (!l && actifs("locaux").some(function(x){ return egal(x.code, code); })){ err.textContent = "Ce code existe déjà."; return; }
+      if (!nom){ err.textContent = "Donnez un nom au local."; return; }
+      var f = Object.assign({}, l || {id:"local-" + code, code:code}, {nom:nom}); delete f.suppr;
+      poser("locaux", f); fermer(); rendre();
+    }, "btn-primary")
+  ].filter(Boolean));
+}
+function ficheMeuble(m){
+  var err = el("div", {class:"error", role:"alert"});
+  ouvrir(m.nom, [el("p", {}, m.lignes.length ? m.lignes.map(function(p){ return "Lignes " + p.de + " à " + p.a + " : " + p.colonnes + " colonnes"; }).join(". ") + "." : "Sans casiers numérotés."), err], [
+    bouton("🗑️ Supprimer", function(){
+      if (utilise(function(x){ var y = meubleDe(x); return y && y.id === m.id; })){ err.textContent = "Des pièces y sont rangées : déplacez-les d'abord."; return; }
+      confirmer("Supprimer " + m.nom + " ?", "Le meuble sera retiré de la liste.", "Supprimer", function(){ supprimer("meubles", m.id); rendre(); });
+    }),
+    bouton("Voir les pièces", function(){ fermer(); rech = {texte:"", cat:"", car:{}, limite:60, ouvert:rech.ouvert}; if (m.lignes.length){ vc.meuble = m.id; vc.vides = false; aller("casiers"); } else { rech.texte = m.local + "-" + m.code; aller("recherche"); } }, "btn-primary")
+  ]);
+}
+function formMeuble(){
+  var iLocal = liste(actifs("locaux").map(function(l){ return [l.code, l.code + " · " + l.nom]; }), "AT");
+  if (!iLocal.value && iLocal.options.length) iLocal.selectedIndex = 0;
+  var iCode = el("input", {type:"text", maxlength:"3", autocomplete:"off", placeholder:"Ex : C"}), iNom = el("input", {type:"text", autocomplete:"off", placeholder:"Ex : Armoire C"});
+  var grille = el("input", {type:"checkbox", checked:true, onchange:function(){ zone.hidden = !grille.checked; }});
+  var plages = el("div"), err = el("div", {class:"error", role:"alert"});
+  function plage(){
+    plages.appendChild(el("div", {class:"car-row", style:"grid-template-columns:1fr 1fr"}, [
+      el("input", {type:"number", min:"1", max:"99", inputmode:"numeric", placeholder:"Nombre de lignes", "aria-label":"Nombre de lignes"}),
+      el("input", {type:"number", min:"1", max:"30", inputmode:"numeric", placeholder:"Casiers par ligne", "aria-label":"Casiers par ligne"})]));
+  }
+  plage();
+  var zone = el("div", {}, [plages, el("div", {class:"hint"}, "De haut en bas. Si les lignes n'ont pas toutes le même nombre de casiers, ajoutez un groupe."), bouton("➕ Autre groupe de lignes", plage, "btn-sm")]);
+  ouvrir("Ajouter un meuble", [champ("Local", iLocal), champ("Lettre de l'étiquette", iCode), champ("Nom", iNom), el("label", {class:"check"}, [grille, "Il a des casiers numérotés"]), zone, err], [bouton("Annuler", fermer), bouton("Enregistrer", function(){
+    var code = iCode.value.trim().toUpperCase(), lignes = [], de = 1, ok = true;
+    if (!/^[A-Z]{1,3}$/.test(code)){ err.textContent = "Indiquez 1 à 3 lettres, sans accent."; return; }
+    if (actifs("meubles").some(function(m){ return m.local === iLocal.value && m.code === code; })){ err.textContent = "Ce meuble existe déjà dans ce local."; return; }
+    if (actifs("locaux").some(function(l){ return egal(l.code, code); })){ err.textContent = "Ces lettres sont déjà le code d'un local."; return; }
+    if (grille.checked) Array.from(plages.children).forEach(function(r){
+      var i = r.querySelectorAll("input"), n = +i[0].value, c = +i[1].value;
+      if (!i[0].value && !i[1].value) return;
+      if (!(n >= 1 && c >= 1 && c <= 30 && n % 1 === 0 && c % 1 === 0)) ok = false;
+      lignes.push({de:de, a:de + n - 1, colonnes:c}); de += n;
+    });
+    if (!ok || de > 100 || (grille.checked && !lignes.length)){ err.textContent = "Indiquez le nombre de lignes (99 au plus) et de casiers par ligne (30 au plus)."; return; }
+    poser("meubles", {id:"meuble-" + iLocal.value + "-" + code, local:iLocal.value, code:code, nom:iNom.value.trim() || "Meuble " + code, lignes:lignes});
+    toast("Meuble ajouté."); fermer(); rendre();
+  }, "btn-primary")]);
+}
+
+/* ============================================================
+   VUE : DONNÉES
+   ============================================================ */
+function modifsNonSauvees(){
+  // Ce qui a changé depuis la dernière sauvegarde, ou depuis le chargement d'un fichier s'il est plus récent.
+  var a = lireCle(CLE_SAUVEGARDE) || "", b = lireCle(CLE_CHARGE) || "", d = a > b ? a : b, n = 0;
+  LISTES.forEach(function(l){ etat[l].forEach(function(f){ if (f.maj > d) n++; }); });
+  return n;
+}
+function dateFR(iso){ return new Date(iso).toLocaleString("fr-FR", {dateStyle:"long", timeStyle:"short"}); }
+function exporter(){
+  var t = new Date(), nom = "mon-atelier-" + t.getFullYear() + "-" + deux(t.getMonth() + 1) + "-" + deux(t.getDate()) + "-" + deux(t.getHours()) + "h" + deux(t.getMinutes()) + ".json";
+  var url = URL.createObjectURL(new Blob([JSON.stringify(Object.assign({app:"mon-atelier", version:1, exporte:t.toISOString()}, etat))], {type:"application/json"}));
+  var a = el("a", {href:url, download:nom});
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 10000);
+  ecrireCle(CLE_SAUVEGARDE, t.toISOString());
+  toast("Sauvegarde créée : " + nom + " (dossier Téléchargements).");
+  rendre();
+}
+function choixFichier(texte, classe, suite){
+  var f = el("input", {type:"file", accept:".json,application/json", hidden:true, "aria-label":texte, onchange:function(){
+    var fichier = f.files[0]; f.value = "";
+    if (!fichier) return;
+    fichier.text().then(function(t){
+      var d;
+      try{ d = JSON.parse(t); }catch(e){ throw new Error("Ce fichier est illisible ou incomplet."); }
+      suite(nettoyer(d));
+    }).catch(function(e){ toast("⚠️ " + e.message + " Rien n'a été changé."); });
+  }});
+  return el("span", {}, [f, bouton(texte, function(){ f.click(); }, classe)]);
+}
+function garderSecours(){ return ecrireCle(CLE_SECOURS, JSON.stringify({date:new Date().toISOString(), charge:lireCle(CLE_CHARGE) || "", etat:etat})); }
+
+function vueDonnees(){
+  var derniere = lireCle(CLE_SAUVEGARDE), nm = modifsNonSauvees(), secours = null;
+  try{ secours = JSON.parse(lireCle(CLE_SECOURS)); }catch(e){}
+  var cfg = reglages();
+  var w = el("div", {}, [el("div", {class:"heading"}, el("h2", {class:"view-title"}, "Données"))]);
+  w.appendChild(el("div", {class:"panel"}, [
+    el("h3", {}, "Sur cet appareil"),
+    el("p", {}, pluriel(piecesActives().length, "pièce") + ", " + pluriel(actifs("locaux").length, "local", "locaux") + ", " + pluriel(actifs("meubles").length, "meuble") + ". Tout est enregistré dans ce navigateur au fur et à mesure."),
+    el("p", {id:"etat-hl"}, texteHorsLigne())
+  ]));
+  var ds = lireCle(CLE_SYNC), nc = lireConflits().length;
+  w.appendChild(el("div", {class:"panel"}, [
+    el("h3", {}, "Synchronisation entre vos appareils"),
+    el("p", {}, cfg ? "Connectée au dépôt " + cfg.compte + "/" + cfg.depot + ". " + (ds ? "Dernière synchronisation : " + dateFR(ds) + "." : "Pas encore de synchronisation réussie.")
+      : "Pas encore connectée. Il faut un dépôt GitHub privé et un jeton d'accès, à saisir une seule fois sur chaque appareil."),
+    cfg && sync.erreur ? el("p", {class:"error"}, sync.erreur) : null,
+    cfg && sync.horsReseau ? el("p", {}, "Pas de connexion pour l'instant. Vos changements partiront dès son retour, application ouverte.") : null,
+    el("div", {class:"btn-row"}, cfg ? [bouton("🔄 Synchroniser maintenant", synchroniser, "btn-primary"), nc ? bouton("Voir les doubles modifications (" + nc + ")", voirConflits, "btn-yellow") : null, bouton("Réglages", formSync)]
+      : bouton("Connecter", formSync, "btn-primary"))
+  ]));
+  w.appendChild(el("div", {class:"panel"}, [
+    el("h3", {}, "Sauvegarder"),
+    el("p", {}, (derniere ? "Dernière sauvegarde : " + dateFR(derniere) + ". " : "Aucune sauvegarde faite depuis cet appareil. ") + (nm ? pluriel(nm, "modification") + " depuis." : "Rien de nouveau à sauvegarder.")),
+    el("p", {}, cfg ? "La synchronisation garde déjà une copie sur GitHub. Un fichier de temps en temps reste une sécurité de plus." : "Si vous effacez les données du navigateur, seules les sauvegardes permettent de tout retrouver."),
+    bouton("💾 Sauvegarder dans un fichier", exporter, "btn-primary")
+  ]));
+  w.appendChild(el("div", {class:"panel"}, [
+    el("h3", {}, "Fusionner un fichier"),
+    el("p", {}, "Pour réunir deux appareils sans la synchronisation : choisissez la sauvegarde faite sur l'autre appareil. Les changements des deux côtés sont conservés, pièce par pièce. Si la même pièce a été modifiée des deux côtés, l'application vous le montre."),
+    choixFichier("🔀 Fusionner un fichier", "btn-yellow", function(d){
+      garderSecours().then(function(){
+        var r = fusionner(etat, d); etat = r.etat; aSynchroniser(); enregistrer(); rendre(); bilanFusion(r.bilan);
+      });
+    })
+  ]));
+  w.appendChild(el("div", {class:"panel"}, [
+    el("h3", {}, "Revenir à une sauvegarde"),
+    el("p", {}, "Remplace tout le contenu de cet appareil par celui du fichier."),
+    el("div", {class:"btn-row"}, [choixFichier("⚠️ Tout remplacer", "", function(d){
+      confirmer("Tout remplacer ?", "Les " + piecesActives().length + " pièces de cet appareil seront remplacées par les " + d.pieces.filter(function(p){ return !p.suppr; }).length + " pièces du fichier." + (cfg ? " La synchronisation fera la même chose sur vos autres appareils." : ""), "Remplacer", function(){
+        garderSecours().then(function(ok){
+          if (!ok){ toast("⚠️ Impossible de garder une copie de secours. Rien n'a été changé."); return; }
+          remplacerTout(d).then(function(bien){ if (bien) toast("Données remplacées."); });
+          rendre();
+        });
+      });
+    }), secours ? bouton("↩️ Annuler le dernier import", function(){
+      confirmer("Annuler le dernier import ?", "L'application revient à son contenu du " + dateFR(secours.date) + ". Les modifications faites depuis seront perdues.", "Revenir en arrière", function(){
+        try{ remplacerTout(nettoyer(secours.etat), secours.charge || ""); ecrireCle(CLE_SECOURS, null); toast("Contenu précédent rétabli."); }catch(e){ toast("⚠️ Copie de secours illisible."); }
+        rendre();
+      });
+    }) : null])
+  ]));
+  return w;
+}
+function formSync(){
+  var c = reglages() || {}, hote = /^([\w-]+)\.github\.io$/.exec(location.hostname);
+  var iCompte = el("input", {type:"text", value:c.compte || (hote ? hote[1] : ""), autocomplete:"off", autocapitalize:"off", spellcheck:"false"});
+  var iDepot = el("input", {type:"text", value:c.depot || "mon-atelier-donnees", autocomplete:"off", autocapitalize:"off", spellcheck:"false"});
+  var iJeton = el("input", {type:"password", autocomplete:"off", placeholder:c.jeton ? "Déjà enregistré (laisser vide pour le garder)" : "github_pat_…"});
+  var err = el("div", {class:"error", role:"alert"});
+  var valider = bouton("Connecter", function(){
+    var n = {compte:iCompte.value.trim(), depot:iDepot.value.trim(), jeton:iJeton.value.trim() || c.jeton || ""};
+    if (!n.compte || !n.depot || !n.jeton){ err.textContent = "Remplissez les trois cases."; return; }
+    err.textContent = ""; valider.disabled = true; valider.textContent = "Vérification…";
+    verifierDepot(n).then(function(){ return ecrireCle(CLE_GH, JSON.stringify(n)); }).then(function(){
+      sync.verifie = true; sync.erreur = "";
+      fermer(); rendre(); synchroniser();
+    }).catch(function(e){ err.textContent = e.message; valider.disabled = false; valider.textContent = "Connecter"; });
+  }, "btn-primary");
+  ouvrir("Synchronisation", [
+    champ("Compte GitHub", iCompte), champ("Dépôt privé des données", iDepot),
+    champ("Jeton d'accès", iJeton, "Le jeton reste dans ce navigateur et n'est envoyé qu'à GitHub."), err
+  ], [c.jeton ? bouton("Déconnecter cet appareil", function(){
+    confirmer("Déconnecter cet appareil ?", "Le jeton sera effacé d'ici. Vos données restent sur cet appareil et sur GitHub.", "Déconnecter", function(){ ecrireCle(CLE_GH, null); sync.verifie = false; sync.erreur = ""; montrerSync(); rendre(); });
+  }) : null, bouton("Annuler", fermer), valider].filter(Boolean));
+}
+function voirConflits(){
+  bilanFusion({conflits:lireConflits()}, "Modifiées sur deux appareils", [bouton("Plus tard", fermer), bouton("C'est vérifié", function(){ ecrireCle(CLE_CONFLITS, null); fermer(); rendre(); }, "btn-primary")]);
+}
+function bilanFusion(b, titre, actions){
+  var corps = titre ? [] : [el("p", {}, pluriel(b.ajouts, "ajout") + ", " + pluriel(b.modifs, "modification") + ", " + pluriel(b.suppressions, "suppression") + ".")];
+  if (b.conflits.length){
+    corps.push(el("h3", {class:"subhead"}, "Modifiées des deux côtés"), el("p", {}, "La version la plus récente est gardée. Vous pouvez reprendre l'autre."));
+    b.conflits.forEach(function(c){
+      function resume(f){ return f.suppr ? "supprimée" : f.nom + (f.lieux ? " · " + (f.lieux.join(", ") || "non rangée") : ""); }
+      var action = bouton("Reprendre l'autre", function(){
+        var f = Object.assign({}, c.autre); delete f.prec; poser(c.liste, f); rendre();
+        action.replaceWith(el("strong", {}, "Autre version reprise"));
+      }, "btn-sm");
+      corps.push(el("div", {class:"item"}, [el("div", {}, [el("strong", {}, "Gardée : " + resume(c.garde)), el("div", {class:"hint"}, "Autre : " + resume(c.autre))]), action]));
+    });
+  }
+  ouvrir(titre || "Fusion terminée", corps, actions || [bouton("Fermer", fermer, "btn-primary")]);
+}
+
+/* ============================================================
+   NAVIGATION ET DÉMARRAGE
+   ============================================================ */
+var VUES = {recherche:vueRecherche, casiers:vueCasiers, locaux:vueLocaux, donnees:vueDonnees}, vue = "recherche";
+function rendre(){
+  var m = document.getElementById("main"), y = window.scrollY;
+  m.textContent = "";
+  m.appendChild(VUES[vue]());
+  window.scrollTo(0, y);
+  document.querySelectorAll(".nav-btn").forEach(function(b){
+    if (b.dataset.view === vue) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+}
+function aller(v){ vue = v; rendre(); window.scrollTo(0, 0); }
+document.querySelectorAll(".nav-btn").forEach(function(b){ b.addEventListener("click", function(){ aller(b.dataset.view); }); });
+
+// Des données sont arrivées d'ailleurs : on met l'écran à jour sans gêner une saisie en cours.
+var aRafraichir = false;
+function rafraichir(){
+  if (racineModale.firstChild){ aRafraichir = true; return; }
+  aRafraichir = false;
+  var a = document.activeElement, saisie = a && a.classList.contains("search-input"), pos = saisie ? a.selectionStart : 0;
+  rendre();
+  if (saisie){ var n = document.querySelector(".search-input"); if (n){ n.focus(); n.setSelectionRange(pos, pos); } }
+}
+// Un autre onglet a enregistré : on reprend son contenu.
+if (canal) canal.onmessage = function(){
+  if (!base) return;
+  relireCoffre().then(function(){
+    var s = lireTexte(cache[CLE]);
+    if (s) etat = fusionner(etat, s).etat;
+    montrerSync(); rafraichir();
+  });
+};
+document.getElementById("sync").addEventListener("click", function(){ aller("donnees"); synchroniser(); });
+
+var horsLigne = "attente";
+function texteHorsLigne(){
+  if (location.protocol === "file:") return "Hors connexion : oui, la page est ouverte depuis un fichier de cet ordinateur.";
+  return {attente:"Hors connexion : préparation en cours…", pret:"Hors connexion : oui, l'application s'ouvre sans Wi-Fi.", non:"Hors connexion : non disponible dans ce navigateur."}[horsLigne];
+}
+function noterHorsLigne(v){ horsLigne = v; var n = document.getElementById("etat-hl"); if (n) n.textContent = texteHorsLigne(); }
+if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(function(){ return navigator.serviceWorker.ready; }).then(function(){ noterHorsLigne("pret"); }).catch(function(e){ console.error(e); noterHorsLigne("non"); });
+} else noterHorsLigne("non");
+
+function demarrer(){
+  var brut = lireCle(CLE);
+  if (brut){
+    var s = lireTexte(brut);
+    if (!s){
+      // Contenu illisible : on le met de côté au lieu de l'écraser à la prochaine modification.
+      ecrireCle(CLE + ":illisible", brut);
+      toast("⚠️ Les données de cet appareil sont illisibles. Rechargez votre dernière sauvegarde.");
+    } else etat = s;
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
+  }
+  montrerSync(); rendre(); synchroniser();
+}
+window.MonAtelier = {fusionner:fusionner, lireAdresse:lireAdresse, filtreTexte:filtreTexte, nettoyer:nettoyer, signature:signature, synchroniser:synchroniser, etat:function(){ return etat; }};
+ouvrirCoffre().then(demarrer);
+})();
+</script>
+</body>
+</html>
